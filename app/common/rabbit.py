@@ -2,12 +2,20 @@ import json
 import pika
 from typing import Any, Dict
 from .config import get_settings
+from pika.exceptions import AMQPConnectionError
+import time
 
 settings = get_settings()
 
-def get_connection():
-    params = pika.URLParameters(settings.rabbit_url)
-    return pika.BlockingConnection(params)
+def get_connection(retries=5, delay=3):
+    for i in range(retries):
+        try:
+            params = pika.URLParameters(settings.rabbit_url)
+            return pika.BlockingConnection(params)
+        except AMQPConnectionError:
+            print(f"RabbitMQ not ready, retrying in {delay}s... ({i+1}/{retries})")
+            time.sleep(delay)
+    raise Exception("Could not connect to RabbitMQ after retries")
 
 def ensure_infrastructure():
     # Declare exchanges/queues and DLX-based delay pipe.
