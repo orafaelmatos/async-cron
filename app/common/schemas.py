@@ -4,6 +4,7 @@ from typing import Optional, Literal, Any, Dict
 from pydantic import BaseModel, Field, field_validator
 from croniter import croniter
 from zoneinfo import ZoneInfo
+from datetime import timedelta
 
 class TaskConfig(BaseModel):
     # Simple tasks supported
