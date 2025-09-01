@@ -18,41 +18,48 @@ A simple, production-leaning job scheduler built with **Python + FastAPI + Rabbi
 
 1. **Clone or extract**
    ```bash
-   cp .env
    docker compose up -d --build
    ```
 
-2. **Create a schedule (interval every 15s)**
+2. **Set up environment variablest**
    ```bash
-   curl -X POST http://localhost:8080/schedules -H "content-type: application/json" -d '{
+      MONGO_URL=mongodb://mongo:27017
+      MONGO_DB=cron_service
+      RABBITMQ_URL=amqp://guest:guest@rabbit:5672/
+      LOG_RETENTION_DAYS=7
+   ```
+
+3. **Create a job (interval every 15s)**
+   ```bash
+   curl -X POST http://localhost:8080/jobs -H "content-type: application/json" -d '{
      "name": "say-hello",
      "interval_seconds": 15,
      "task": {"type": "print", "message": "Hello from the worker!"}
    }'
    ```
 
-3. **List executions**
+4. **List executions**
    ```bash
    curl http://localhost:8080/executions
    ```
 
 4. **Webhook example (POST to a test URL)**
    ```bash
-   curl -X POST http://localhost:8080/schedules -H "content-type: application/json" -d '{
+   curl -X POST http://localhost:8080/jobs -H "content-type: application/json" -d '{
      "name": "ping-echo",
      "interval_seconds": 30,
      "task": {"type": "webhook", "url": "https://httpbin.org/post", "payload": {"hello": "world"}}
    }'
    ```
 
-5. **Run a schedule now**
+5. **Run a job now**
    ```bash
-   curl -X POST http://localhost:8080/schedules/{scheduleId}/run-now
+   curl -X POST http://localhost:8080/jobs/{scheduleId}/run-now
    ```
 
 6. **Cron example (every minute)**
    ```bash
-   curl -X POST http://localhost:8080/schedules -H "content-type: application/json" -d '{
+   curl -X POST http://localhost:8080/jobs -H "content-type: application/json" -d '{
      "name": "minutely",
      "cron": "*/1 * * * *",
      "task": {"type": "print", "message": "Once a minute"}
