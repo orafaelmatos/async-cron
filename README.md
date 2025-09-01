@@ -1,9 +1,30 @@
 # Mini Crontab as a Service
 
-A simple, production-leaning job scheduler built with **Python + FastAPI + RabbitMQ + MongoDB**.
-- **API** (FastAPI): manage schedules, trigger ad-hoc runs, and query execution history.
-- **Scheduler**: resolves due schedules to executions and enqueues jobs.
-- **Worker**: consumes jobs, runs tasks (print/webhook), and handles retries with exponential backoff via a delay queue.
+A lightweight **job scheduling and execution platform** that combines the simplicity of `crontab` with the scalability of a modern **queue-driven, asynchronous architecture**.  
+With this service, you can define recurring tasks using cron expressions or fixed intervals, queue them through RabbitMQ, and track their executions in MongoDB — all through a clean REST API powered by FastAPI.  
+
+Think of it as a **self-hosted mini “cloud scheduler”** that is:
+- **Queue-first**: every execution is published into RabbitMQ, ready for workers to consume.
+- **Async-native**: fully non-blocking, built with Python’s async stack (FastAPI + Motor).
+- **Observable**: all jobs and executions are persisted, with built-in retention and health checks.
+- **Extensible**: add your own task types (webhooks, messages, custom handlers) without modifying the core scheduling engine.
+
+
+## Features
+
+- **REST API** for job management:
+  - Create, list, update, delete jobs
+  - Run jobs immediately (`/jobs/{id}/run-now`)
+- **Asynchronous execution** using RabbitMQ as a task queue
+- **Flexible scheduling**:
+  - Cron expressions (`*/5 * * * *`)
+  - Fixed interval in seconds
+- **IANA timezone support**
+- **Execution tracking**:
+  - Store history of executions
+  - Automatic expiration using MongoDB TTL indexes
+- **Healthcheck endpoint** for monitoring
+
 
 ## Stack
 - Python 3.11
@@ -13,6 +34,20 @@ A simple, production-leaning job scheduler built with **Python + FastAPI + Rabbi
 - croniter (cron expressions) + interval support
 - httpx (webhook task)
 - Docker Compose for local development
+
+## API Overview
+   - **Jobs**
+      - POST /jobs → Create a job
+      - GET /jobs → List jobs
+      - GET /jobs/{id} → Get job details
+      - PATCH /jobs/{id} → Update job
+      - DELETE /jobs/{id} → Delete job
+      - POST /jobs/{id}/run-now → Queue execution immediately
+
+   - **Executions**
+      - GET /executions → List recent executions
+      - GET /executions/{id} → Get execution details
+
 
 ## Quickstart
 
